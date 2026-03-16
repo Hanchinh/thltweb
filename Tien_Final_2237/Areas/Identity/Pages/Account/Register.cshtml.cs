@@ -60,27 +60,50 @@ namespace Tien_Final_2237.Areas.Identity.Pages.Account
         public async Task<IActionResult> OnPostAsync(string returnUrl = null)
         {
             returnUrl ??= Url.Content("~");
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                var user = new ApplicationUser
-                {
-                    UserName = Input.Email,
-                    Email = Input.Email,
-                    FirstName = Input.FirstName,
-                    LastName = Input.LastName,
-                    Address = Input.Address,
-                    Age = Input.Age
-                };
+                // show validation errors
+                return Page();
+            }
+
+            var user = new ApplicationUser
+            {
+                UserName = Input.Email,
+                Email = Input.Email,
+                FirstName = Input.FirstName,
+                LastName = Input.LastName,
+                Address = Input.Address,
+                Age = Input.Age
+            };
+
+            try
+            {
                 var result = await _userManager.CreateAsync(user, Input.Password);
                 if (result.Succeeded)
                 {
-                    await _signInManager.SignInAsync(user, isPersistent: false);
-                    return LocalRedirect(returnUrl);
+                    // Assign 'User' role by default if not assigned elsewhere
+                    if (!await _userManager.IsInRoleAsync(user, "User"))
+                    {
+                        await _userManager.AddToRoleAsync(user, "User");
+                    }
+
+                    // Do not sign-in automatically. Redirect user to Login page with a success message.
+                    TempData["RegisterSuccess"] = "Your account has been created. Please sign in.";
+                    return RedirectToPage("/Account/Login", new { area = "Identity" });
                 }
+
+                // Add identity errors to ModelState so they show in the view
                 foreach (var error in result.Errors)
                 {
                     ModelState.AddModelError(string.Empty, error.Description);
+                    Console.WriteLine($"Identity error: {error.Code} - {error.Description}");
                 }
+            }
+            catch (System.Exception ex)
+            {
+                // unexpected error - report to model state for display during development
+                ModelState.AddModelError(string.Empty, "An unexpected error occurred while creating the user. " + ex.Message);
+                Console.WriteLine("Exception creating user: " + ex);
             }
 
             return Page();
