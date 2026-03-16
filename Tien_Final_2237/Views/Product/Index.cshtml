@@ -1,0 +1,46 @@
+﻿@model IEnumerable<Tien_Final_2237.Models.Product>
+
+@{
+    ViewData["Title"] = "Web bán hàng";
+}
+
+<h2 class="mt-4 mb-4">Products</h2>
+
+<table class="table table-hover align-middle">
+    <thead>
+        <tr>
+            <th style="width: 25%">Tên</th>
+            <th style="width: 15%">Giá</th>
+            <th style="width: 25%">Mô tả</th>
+            <th style="width: 15%">Ảnh sản phẩm</th>
+            <th style="width: 10%">Loại</th>
+            <th style="width: 10%">Chức năng</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var product in Model)
+        {
+            <tr>
+                <td>@product.Name</td>
+                <td>@product.Price.ToString("#,##0") đ</td>
+                <td>@product.Description</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(product.ImageUrl))
+                    {
+                        <img src="@product.ImageUrl" alt="@product.Name" style="height: 80px; width: auto;" class="rounded" />
+                    }
+                </td>
+                <td>@product.Category?.Name</td>
+                <td>
+                    <div class="d-flex gap-1">
+                        <a asp-action="Display" asp-route-id="@product.Id" class="btn btn-primary btn-sm">View</a>
+                        <span class="text-muted">|</span>
+                        <a asp-action="Update" asp-route-id="@product.Id" class="btn btn-info btn-sm text-white">Edit</a>
+                        <span class="text-muted">|</span>
+                        <a asp-action="Delete" asp-route-id="@product.Id" class="btn btn-danger btn-sm">Delete</a>
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,43 @@
+﻿@model Tien_Final_2237.Models.Product
+
+@{
+    ViewData["Title"] = "Chi Tiết Sản Phẩm";
+}
+
+<div class="container mt-4">
+    <h1 class="display-5 mb-1">Chi Tiết Sản Phẩm</h1>
+    <h3 class="text-muted mb-4">@Model.Name</h3>
+
+    <div class="row mt-5">
+        <div class="col-md-4 text-center">
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid shadow-sm rounded" style="max-height: 400px;" />
+            }
+            else
+            {
+                <img src="/images/no-image.png" class="img-fluid rounded" />
+            }
+        </div>
+
+        <div class="col-md-8">
+            <div class="row mb-3">
+                <div class="col-3 font-weight-bold"><strong>Giá:</strong></div>
+                <div class="col-9 text-dark">@Model.Price.ToString("#,##0.00")đ</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-3"><strong>Mô tả:</strong></div>
+                <div class="col-9 text-dark">@Model.Description</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-3"><strong>Loại:</strong></div>
+                <div class="col-9 text-dark">@(Model.Category?.Name ?? "N/A")</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-5">
+        <a asp-action="Update" asp-route-id="@Model.Id" class="btn btn-primary px-4 me-2">Chỉnh Sửa</a>
+        <a asp-action="Index" class="btn btn-secondary px-4">Quay lại Danh sách</a>
+    </div>
+</div>

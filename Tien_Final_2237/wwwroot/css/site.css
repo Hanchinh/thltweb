@@ -1,0 +1,94 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+  background-color: #f8fafc;
+}
+
+/* Register card styles to match the sample image */
+.register-card {
+  max-width: 920px;
+  margin: 40px auto;
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e6e6e6;
+}
+
+.register-card .card-body {
+  padding: 28px;
+}
+
+.register-title {
+  font-size: 2.25rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.register-left {
+  padding-right: 2rem;
+  border-right: 1px solid #eef2f6;
+}
+
+.register-right {
+  padding-left: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.register-right h3 {
+  font-size: 1.45rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.register-right p {
+  color: #6c757d;
+  line-height: 1.5;
+}
+
+.register-btn {
+  background: #1177ff;
+  border-color: #1177ff;
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: 1.05rem;
+  display: block;
+  width: 100%;
+}
+
+.form-control::placeholder {
+  color: #adb5bd;
+}
+
+@media (max-width: 767.98px) {
+  .register-left {
+    border-right: none;
+    padding-right: 0;
+    padding-bottom: 1rem;
+  }
+  .register-right {
+    padding-left: 0;
+    margin-top: 1rem;
+  }
+}

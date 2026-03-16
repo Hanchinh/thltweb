@@ -1,0 +1,16 @@
+﻿@model Tien_Final_2237.Models.Product
+
+@{
+    ViewData["Title"] = "Delete Product";
+}
+
+<div class="alert alert-danger">
+    <h2>Delete Product</h2>
+    <p>Are you sure you want to delete <strong>@Model.Name</strong>?</p>
+
+    <form asp-action="DeleteConfirmed" method="post">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
