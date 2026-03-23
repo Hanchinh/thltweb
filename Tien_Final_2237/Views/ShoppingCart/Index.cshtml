@@ -1,52 +1,90 @@
-@model Tien_Final_2237.Models.ShoppingCart
+﻿@model Tien_Final_2237.Models.ShoppingCart
 
 @{
-    ViewData["Title"] = "Your Cart";
+    ViewData["Title"] = "Giỏ Hàng Của Bạn";
 }
 
-<h2>Your Cart</h2>
-@if (Model.Items == null || !Model.Items.Any())
-{
-    <div class="alert alert-info">Your cart is empty.</div>
-}
-else
-{
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Product</th>
-                <th>Quantity</th>
-                <th>Price</th>
-                <th>Total</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model.Items)
-            {
-                <tr>
-                    <td>@item.Name</td>
-                    <td>@item.Quantity</td>
-                    <td>@item.Price.ToString("C")</td>
-                    <td>@(item.Price * item.Quantity).ToString("C")</td>
-                    <td>
-                        <form asp-action="RemoveFromCart" method="post" class="d-inline">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="productId" value="@item.ProductId" />
-                            <button type="submit" class="btn btn-sm btn-danger">Remove</button>
-                        </form>
-                    </td>
-                </tr>
-            }
-        </tbody>
-        <tfoot>
-            <tr>
-                <td colspan="3" class="text-end"><strong>Total:</strong></td>
-                <td>@Model.Total().ToString("C")</td>
-                <td></td>
-            </tr>
-        </tfoot>
-    </table>
+<div class="container py-4">
+    <h2 class="hero-title mb-4" style="font-size: 2.2rem;">Giỏ hàng <span style="color: #c4996b;">của bạn</span></h2>
 
-    <a asp-controller="ShoppingCart" asp-action="Checkout" class="btn btn-primary">Checkout</a>
-}
+    @if (Model.Items.Any())
+    {
+        <div class="row g-5">
+            <div class="col-lg-8">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="d-flex align-items-center bg-white p-3 mb-3 rounded-4 shadow-sm" style="border: 1px solid #f0f0f0;">
+                        <div class="flex-shrink-0" style="width: 90px; height: 120px; border-radius: 8px; overflow: hidden; background: #fcfaf8;">
+                            @if (!string.IsNullOrEmpty(item.ImageUrl))
+                            {
+                                <img src="@item.ImageUrl" alt="@item.Name" style="width: 100%; height: 100%; object-fit: contain;" />
+                            }
+                            else
+                            {
+                                <img src="/images/no-image.png" style="width: 100%; height: 100%; object-fit: contain; opacity: 0.5;" />
+                            }
+                        </div>
+
+                        <div class="flex-grow-1 ms-4">
+                            <h5 class="fw-bold mb-1 text-dark">@item.Name</h5>
+                            <p class="text-muted mb-2" style="font-size: 0.9rem;">Đơn giá: <span style="color: #c4996b; font-weight: 600;">@item.Price.ToString("#,##0") đ</span></p>
+
+                            <div class="d-flex align-items-center justify-content-between mt-3">
+                                <form asp-action="UpdateQuantity" method="post" class="m-0">
+                                    <input type="hidden" name="productId" value="@item.ProductId" />
+                                    <div class="input-group input-group-sm" style="width: 110px;">
+                                        <input type="number" name="quantity" value="@item.Quantity" min="1"
+                                               class="form-control text-center fw-bold rounded-pill border-1"
+                                               style="border-color: #c4996b;"
+                                               onchange="this.form.submit()" />
+                                    </div>
+                                </form>
+                                <a asp-action="RemoveFromCart" asp-route-productId="@item.ProductId" class="text-danger text-decoration-none fw-medium" style="font-size: 0.9rem;">
+                                    <i class="bi bi-trash"></i> Xóa
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="ms-4 text-end d-none d-md-block" style="min-width: 120px;">
+                            <span class="d-block text-muted" style="font-size: 0.8rem;">Thành tiền</span>
+                            <span class="fw-bold fs-5" style="color: #c4996b;">@((item.Price * item.Quantity).ToString("#,##0")) đ</span>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="col-lg-4">
+                <div class="bg-white p-4 rounded-4 shadow-sm" style="border: 1px solid #f0f0f0;">
+                    <h4 class="hero-title mb-4 border-bottom pb-3">Tổng Hóa Đơn</h4>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Tạm tính</span>
+                        <span class="fw-medium">@Model.GetTotal().ToString("#,##0") đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-4 pb-3 border-bottom">
+                        <span class="text-muted">Phí giao hàng</span>
+                        <span class="text-success fw-medium">Miễn phí</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fw-bold fs-5">Tổng cộng</span>
+                        <span class="fw-bold fs-4" style="color: #c4996b;">@Model.GetTotal().ToString("#,##0") đ</span>
+                    </div>
+
+                    <a asp-action="Checkout" class="btn btn-brand btn-lg w-100 rounded-pill fw-bold shadow-sm">
+                        Thanh Toán Ngay <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5 bg-white rounded-4 shadow-sm border-0 mt-4">
+            <i class="bi bi-cart-x display-1" style="color: #e0e0e0;"></i>
+            <h3 class="hero-title mt-4 text-dark">Giỏ hàng trống</h3>
+            <p class="text-muted mb-4">Bạn chưa chọn cuốn sách nào cho hành trình của mình.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-brand rounded-pill px-5 py-2 fw-medium">Khám phá ngay</a>
+        </div>
+    }
+</div>

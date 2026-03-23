@@ -3,56 +3,208 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Web bán hàng</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <title>@ViewData["Title"] - BookStore</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* CSS Tùy chỉnh cho phong cách MeSach */
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #fcfaf8;
+            color: #2c3e50;
+        }
+
+        h1, h2, h3, .hero-title, .navbar-brand {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .btn-brand {
+            background-color: #c4996b;
+            border-color: #c4996b;
+            color: white;
+            transition: all 0.3s;
+        }
+
+            .btn-brand:hover {
+                background-color: #a88157;
+                border-color: #a88157;
+                color: white;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 10px rgba(196, 153, 107, 0.3);
+            }
+
+        .btn-outline-brand {
+            color: #c4996b;
+            border-color: #c4996b;
+            transition: all 0.3s;
+        }
+
+            .btn-outline-brand:hover {
+                background-color: #c4996b;
+                color: white;
+                transform: translateY(-2px);
+            }
+
+        .book-card {
+            background: transparent;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+            .book-card:hover {
+                transform: translateY(-10px);
+            }
+
+        .book-img-wrapper {
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+
+        .book-card:hover .book-img-wrapper {
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        .book-cover {
+            height: 280px;
+            width: 100%;
+            object-fit: contain;
+            transition: transform 0.5s;
+        }
+
+        .book-card:hover .book-cover {
+            transform: scale(1.05);
+        }
+
+        .card-actions {
+            position: absolute;
+            bottom: -50px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .book-card:hover .card-actions {
+            bottom: 20px;
+            opacity: 1;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            color: #c4996b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+            .icon-btn:hover {
+                background: #c4996b;
+                color: white;
+            }
+
+        .book-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-top: 1rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .book-price {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #c4996b;
+        }
+        /* Footer Styles */
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: #6c757d;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+            .footer-links a:hover {
+                color: #c4996b;
+                padding-left: 5px;
+            }
+
+        .icon-btn-footer {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f8f9fa;
+            color: #c4996b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+            .icon-btn-footer:hover {
+                background: #c4996b;
+                color: white;
+                transform: translateY(-3px);
+            }
+    </style>
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom shadow-sm mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand fw-bold text-primary" asp-controller="Home" asp-action="Index">WEB BÁN HÀNG</a>
+        <nav class="navbar navbar-expand-sm navbar-light bg-white shadow-sm mb-4 py-3">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2 fw-bold fs-3" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-book-half" style="color: #c4996b;"></i> BOOKSTORE.
+                </a>
+
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">
-                                <i class="bi bi-house-door"></i> Trang chủ
-                            </a>
-                        </li>
 
-                        @* Show product/category management links only for Admin *@
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between align-items-center">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 fw-medium">
+                        <li class="nav-item"><a class="nav-link px-3" asp-controller="Home" asp-action="Index">Trang Chủ</a></li>
+
                         @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
                         {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Product" asp-action="Index">
-                                    <i class="bi bi-box-seam"></i> Quản lý sản phẩm
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Category" asp-action="Index">
-                                    <i class="bi bi-folder"></i> Quản lý danh mục
-                                </a>
-                            </li>
+                            <li class="nav-item"><a class="nav-link px-3" asp-controller="Product" asp-action="Index">Quản lý Sách</a></li>
+                            <li class="nav-item"><a class="nav-link px-3" asp-controller="Category" asp-action="Index">Danh mục</a></li>
                         }
                     </ul>
-                    <div class="d-flex align-items-center">
-                        @* View Cart button visible to all users *@
-                        <a class="btn btn-outline-primary btn-sm me-2" asp-controller="ShoppingCart" asp-action="Index">
-                            <i class="bi bi-cart"></i> Xem giỏ hàng
+
+                    @using Tien_Final_2237.Models
+                    <div class="d-flex align-items-center gap-3">
+                        <a class="text-dark fs-5 position-relative text-decoration-none" asp-controller="ShoppingCart" asp-action="Index">
+                            <i class="bi bi-cart2"></i>
+                            @{
+                                var cart = Context.Session.GetObjectFromJson<ShoppingCart>("Cart");
+                                var count = cart?.Items.Sum(i => i.Quantity) ?? 0;
+                            }
+                            @if (count > 0)
+                            {
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+                                    @count
+                                </span>
+                            }
                         </a>
 
-                        @* Show Add Product only for Admin *@
-                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
-                        {
-                            <a class="btn btn-primary btn-sm me-2" asp-controller="Product" asp-action="Add">
-                                <i class="bi bi-plus-lg"></i> Thêm sản phẩm
-                            </a>
-                        }
-
-                        @* Login/Register or user info partial *@
+                        <div class="vr mx-2"></div>
                         <partial name="_LoginPartial" />
                     </div>
                 </div>
@@ -60,32 +212,82 @@
         </nav>
     </header>
 
-    <div class="container mt-3">
-        @if (TempData["RegisterSuccess"] != null)
-        {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                @TempData["RegisterSuccess"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        }
-    </div>
-
     <div class="container">
-        <main role="main" class="pb-3">
+        <main role="main" class="pb-5">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted mt-5 py-3 text-center">
+    <footer class="footer mt-auto py-5 shadow-lg" style="background-color: #fff; border-top: 2px solid #f0e6d6;">
         <div class="container">
-            &copy; 2026 - <strong>Web bán hàng</strong> - Quản lý chuyên nghiệp
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold fs-3 mb-3 text-decoration-none" asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-book-half" style="color: #c4996b;"></i>
+                        <span style="color: #2c3e50; font-family: 'Playfair Display', serif;">MeSach.</span>
+                    </a>
+                    <p class="text-muted" style="line-height: 1.8; font-size: 0.95rem;">
+                        MeSach không chỉ bán sách, chúng tôi mang đến những hành trình tri thức và trải nghiệm văn hóa đọc tinh tế cho mọi độc giả Việt Nam.
+                    </p>
+                    <div class="d-flex gap-3 mt-4">
+                        <a href="#" class="icon-btn-footer"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="icon-btn-footer"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="icon-btn-footer"><i class="bi bi-youtube"></i></a>
+                        <a href="#" class="icon-btn-footer"><i class="bi bi-tiktok"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-6 ps-lg-5">
+                    <h5 class="fw-bold mb-4" style="color: #2c3e50;">Khám Phá</h5>
+                    <ul class="list-unstyled footer-links">
+                        <li><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                        <li><a href="#">Sách mới về</a></li>
+                        <li><a href="#">Sách bán chạy</a></li>
+                        <li><a href="#">Khuyến mãi</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6 ps-lg-4">
+                    <h5 class="fw-bold mb-4" style="color: #2c3e50;">Hỗ Trợ</h5>
+                    <ul class="list-unstyled footer-links">
+                        <li><a href="#">Chính sách đổi trả</a></li>
+                        <li><a href="#">Hướng dẫn mua hàng</a></li>
+                        <li><a href="#">Theo dõi đơn hàng</a></li>
+                        <li><a href="#">Chính sách bảo mật</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="fw-bold mb-4" style="color: #2c3e50;">Liên Hệ</h5>
+                    <p class="text-muted mb-2"><i class="bi bi-geo-alt me-2 text-warning"></i> 123 Đường Sách, Quận 1, TP.HCM</p>
+                    <p class="text-muted mb-2"><i class="bi bi-envelope me-2 text-warning"></i> hotro@mesach.com</p>
+                    <p class="text-muted mb-4"><i class="bi bi-telephone me-2 text-warning"></i> 1900 1234 (8h - 21h)</p>
+
+                    <h6 class="fw-bold mb-3 text-uppercase small" style="letter-spacing: 1px;">Thanh toán an toàn</h6>
+                    <div class="d-flex gap-2 flex-wrap fs-3 text-muted">
+                        <i class="bi bi-credit-card-2-back" title="Visa/Mastercard"></i>
+                        <i class="bi bi-wallet2" title="Ví điện tử"></i>
+                        <i class="bi bi-bank" title="Chuyển khoản"></i>
+                        <i class="bi bi-cash-stack" title="COD"></i>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-5" style="opacity: 0.1;">
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center text-muted" style="font-size: 0.85rem;">
+                <p class="mb-2 mb-md-0">&copy; 2026 MeSach Store. All rights reserved. Designed by Tiến Judas.</p>
+                <div class="d-flex gap-3">
+                    <a href="#" class="text-decoration-none text-muted border-end pe-3">Điều khoản</a>
+                    <a href="#" class="text-decoration-none text-muted">Bản đồ trang</a>
+                </div>
+            </div>
         </div>
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

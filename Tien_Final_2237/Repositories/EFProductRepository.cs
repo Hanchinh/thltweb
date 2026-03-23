@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Tien_Final_2237.Data;
 using Tien_Final_2237.Models;
+// Chú ý: Đã xóa dòng using bị sai ở đây
 
 namespace Tien_Final_2237.Repositories
 {
@@ -15,7 +16,6 @@ namespace Tien_Final_2237.Repositories
 
         public async Task<IEnumerable<Product>> GetAllAsync()
         {
-            // Include Category để hiển thị tên danh mục của sản phẩm
             return await _context.Products.Include(p => p.Category).ToListAsync();
         }
 
@@ -32,8 +32,21 @@ namespace Tien_Final_2237.Repositories
 
         public async Task UpdateAsync(Product product)
         {
-            _context.Products.Update(product);
-            await _context.SaveChangesAsync();
+            if (product == null) return;
+
+            var existingProduct = await _context.Products.FindAsync(product.Id);
+
+            if (existingProduct != null)
+            {
+                existingProduct.Name = product.Name;
+                existingProduct.Price = product.Price;
+                existingProduct.Description = product.Description;
+                existingProduct.ImageUrl = product.ImageUrl;
+                existingProduct.CategoryId = product.CategoryId;
+
+                _context.Update(existingProduct);
+                await _context.SaveChangesAsync();
+            }
         }
 
         public async Task DeleteAsync(int id)
@@ -41,21 +54,6 @@ namespace Tien_Final_2237.Repositories
             var product = await _context.Products.FindAsync(id);
             if (product != null)
             {
-                // delete image file if exists
-                if (!string.IsNullOrEmpty(product.ImageUrl))
-                {
-                    try
-                    {
-                        var fileName = product.ImageUrl.Replace("/images/", "").TrimStart('/');
-                        var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", fileName);
-                        if (File.Exists(filePath)) File.Delete(filePath);
-                    }
-                    catch
-                    {
-                        // ignore file delete errors
-                    }
-                }
-
                 _context.Products.Remove(product);
                 await _context.SaveChangesAsync();
             }

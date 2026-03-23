@@ -224,5 +224,6 @@ namespace Tien_Final_2237.Migrations
             migrationBuilder.DropTable(
                 name: "AspNetUsers");
         }
+
     }
 }

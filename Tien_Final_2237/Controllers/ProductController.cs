@@ -117,6 +117,17 @@ namespace Tien_Final_2237.Controllers
         {
             var product = await _productRepository.GetByIdAsync(id);
             if (product == null) return NotFound();
+
+            // Lấy danh sách tất cả sản phẩm, lọc ra những sản phẩm cùng danh mục và loại trừ sản phẩm đang xem
+            var allProducts = await _productRepository.GetAllAsync();
+            var relatedProducts = allProducts
+                .Where(p => p.CategoryId == product.CategoryId && p.Id != id)
+                .Take(4) // Chỉ lấy 4 sản phẩm gợi ý để giao diện gọn gàng
+                .ToList();
+
+            // Truyền danh sách gợi ý sang file giao diện (.cshtml)
+            ViewBag.RelatedProducts = relatedProducts;
+
             return View(product);
         }
 

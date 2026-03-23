@@ -1,7 +1,4 @@
-using System.Collections.Generic;
-using System.Linq;
-
-namespace Tien_Final_2237.Models
+﻿namespace Tien_Final_2237.Models
 {
     public class ShoppingCart
     {
@@ -10,14 +7,8 @@ namespace Tien_Final_2237.Models
         public void AddItem(CartItem item)
         {
             var existingItem = Items.FirstOrDefault(i => i.ProductId == item.ProductId);
-            if (existingItem != null)
-            {
-                existingItem.Quantity += item.Quantity;
-            }
-            else
-            {
-                Items.Add(item);
-            }
+            if (existingItem != null) { existingItem.Quantity += item.Quantity; }
+            else { Items.Add(item); }
         }
 
         public void RemoveItem(int productId)
@@ -25,6 +16,19 @@ namespace Tien_Final_2237.Models
             Items.RemoveAll(i => i.ProductId == productId);
         }
 
-        public decimal Total() => Items.Sum(i => i.Price * i.Quantity);
+        public void UpdateQuantity(int productId, int quantity)
+        {
+            var item = Items.FirstOrDefault(i => i.ProductId == productId);
+            if (item != null)
+            {
+                if (quantity > 0) item.Quantity = quantity;
+                else Items.Remove(item);
+            }
+        }
+
+        public decimal GetTotal()
+        {
+            return Items.Sum(i => i.Price * i.Quantity);
+        }
     }
 }
