@@ -1,11 +1,13 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Tien_Final_2237.Data;
 using Tien_Final_2237.Models;
 
 namespace Tien_Final_2237.Controllers
 {
+    [Authorize] // Bắt buộc đăng nhập mới được xài giỏ hàng
     public class ShoppingCartController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -17,87 +19,122 @@ namespace Tien_Final_2237.Controllers
             _userManager = userManager;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            var cart = HttpContext.Session.GetObjectFromJson<ShoppingCart>("Cart") ?? new ShoppingCart();
+            var user = await _userManager.GetUserAsync(User);
+            // Lấy giỏ hàng từ Database
+            var dbItems = await _context.CartDbItems.Where(c => c.UserId == user.Id).ToListAsync();
+
+            // Đóng gói lại thành ShoppingCart để giao diện (View) không bị lỗi
+            var cart = new ShoppingCart();
+            foreach (var dbItem in dbItems)
+            {
+                var product = await _context.Products.FindAsync(dbItem.ProductId);
+                if (product != null)
+                {
+                    cart.Items.Add(new CartItem
+                    {
+                        ProductId = product.Id,
+                        Name = product.Name,
+                        Price = product.Price,
+                        ImageUrl = product.ImageUrl,
+                        Quantity = dbItem.Quantity
+                    });
+                }
+            }
             return View(cart);
         }
 
         [HttpPost]
-        public IActionResult AddToCart(int productId, int quantity = 1)
+        public async Task<IActionResult> AddToCart(int productId, int quantity = 1)
         {
-            var product = _context.Products.Find(productId);
-            if (product != null)
-            {
-                var cartItem = new CartItem
-                {
-                    ProductId = productId,
-                    Name = product.Name,
-                    Price = product.Price,
-                    Quantity = quantity,
-                    ImageUrl = product.ImageUrl
-                };
+            var user = await _userManager.GetUserAsync(User);
+            var existingItem = await _context.CartDbItems.FirstOrDefaultAsync(c => c.UserId == user.Id && c.ProductId == productId);
 
-                var cart = HttpContext.Session.GetObjectFromJson<ShoppingCart>("Cart") ?? new ShoppingCart();
-                cart.AddItem(cartItem);
-                HttpContext.Session.SetObjectAsJson("Cart", cart);
+            if (existingItem != null)
+            {
+                existingItem.Quantity += quantity;
             }
+            else
+            {
+                _context.CartDbItems.Add(new CartDbItem { UserId = user.Id, ProductId = productId, Quantity = quantity });
+            }
+
+            await _context.SaveChangesAsync();
             return RedirectToAction("Index");
         }
 
         [HttpPost]
-        public IActionResult UpdateQuantity(int productId, int quantity)
+        public async Task<IActionResult> UpdateQuantity(int productId, int quantity)
         {
-            var cart = HttpContext.Session.GetObjectFromJson<ShoppingCart>("Cart");
-            if (cart != null)
+            var user = await _userManager.GetUserAsync(User);
+            var existingItem = await _context.CartDbItems.FirstOrDefaultAsync(c => c.UserId == user.Id && c.ProductId == productId);
+
+            if (existingItem != null)
             {
-                cart.UpdateQuantity(productId, quantity);
-                HttpContext.Session.SetObjectAsJson("Cart", cart);
+                if (quantity > 0) existingItem.Quantity = quantity;
+                else _context.CartDbItems.Remove(existingItem);
+
+                await _context.SaveChangesAsync();
             }
             return RedirectToAction("Index");
         }
 
-        public IActionResult RemoveFromCart(int productId)
+        public async Task<IActionResult> RemoveFromCart(int productId)
         {
-            var cart = HttpContext.Session.GetObjectFromJson<ShoppingCart>("Cart");
-            if (cart != null)
+            var user = await _userManager.GetUserAsync(User);
+            var existingItem = await _context.CartDbItems.FirstOrDefaultAsync(c => c.UserId == user.Id && c.ProductId == productId);
+
+            if (existingItem != null)
             {
-                cart.RemoveItem(productId);
-                HttpContext.Session.SetObjectAsJson("Cart", cart);
+                _context.CartDbItems.Remove(existingItem);
+                await _context.SaveChangesAsync();
             }
             return RedirectToAction("Index");
         }
 
-        [Authorize]
-        public IActionResult Checkout()
+        public async Task<IActionResult> Checkout()
         {
-            var cart = HttpContext.Session.GetObjectFromJson<ShoppingCart>("Cart");
-            if (cart == null || !cart.Items.Any()) return RedirectToAction("Index");
+            var user = await _userManager.GetUserAsync(User);
+            var hasItems = await _context.CartDbItems.AnyAsync(c => c.UserId == user.Id);
+            if (!hasItems) return RedirectToAction("Index");
             return View(new Order());
         }
 
         [HttpPost]
-        [Authorize]
         public async Task<IActionResult> Checkout(Order order)
         {
-            var cart = HttpContext.Session.GetObjectFromJson<ShoppingCart>("Cart");
-            if (cart == null || !cart.Items.Any()) return RedirectToAction("Index");
-
             var user = await _userManager.GetUserAsync(User);
+            var dbItems = await _context.CartDbItems.Where(c => c.UserId == user.Id).ToListAsync();
+            if (!dbItems.Any()) return RedirectToAction("Index");
+
             order.UserId = user.Id;
             order.OrderDate = DateTime.UtcNow;
-            order.TotalPrice = cart.GetTotal();
-            order.OrderDetails = cart.Items.Select(i => new OrderDetail
+
+            decimal total = 0;
+            order.OrderDetails = new List<OrderDetail>();
+
+            foreach (var dbItem in dbItems)
             {
-                ProductId = i.ProductId,
-                Quantity = i.Quantity,
-                Price = i.Price
-            }).ToList();
+                var product = await _context.Products.FindAsync(dbItem.ProductId);
+                if (product != null)
+                {
+                    total += product.Price * dbItem.Quantity;
+                    order.OrderDetails.Add(new OrderDetail
+                    {
+                        ProductId = dbItem.ProductId,
+                        Quantity = dbItem.Quantity,
+                        Price = product.Price
+                    });
+                }
+            }
 
+            order.TotalPrice = total;
             _context.Orders.Add(order);
-            await _context.SaveChangesAsync();
 
-            HttpContext.Session.Remove("Cart");
+            // Thanh toán xong thì xóa giỏ hàng trong Database
+            _context.CartDbItems.RemoveRange(dbItems);
+            await _context.SaveChangesAsync();
 
             return View("OrderCompleted", order.Id);
         }

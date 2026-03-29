@@ -1,4 +1,6 @@
-﻿<!DOCTYPE html>
+﻿@inject Tien_Final_2237.Data.ApplicationDbContext _context
+@inject Microsoft.AspNetCore.Identity.UserManager<Tien_Final_2237.Models.ApplicationUser> _userManager
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -193,8 +195,15 @@
                         <a class="text-dark fs-5 position-relative text-decoration-none" asp-controller="ShoppingCart" asp-action="Index">
                             <i class="bi bi-cart2"></i>
                             @{
-                                var cart = Context.Session.GetObjectFromJson<ShoppingCart>("Cart");
-                                var count = cart?.Items.Sum(i => i.Quantity) ?? 0;
+                                int count = 0;
+                                if (User.Identity?.IsAuthenticated == true)
+                                {
+                                    var user = await _userManager.GetUserAsync(User);
+                                    if (user != null)
+                                    {
+                                        count = _context.CartDbItems.Where(c => c.UserId == user.Id).Sum(c => c.Quantity);
+                                    }
+                                }
                             }
                             @if (count > 0)
                             {
