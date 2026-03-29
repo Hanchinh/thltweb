@@ -15,7 +15,7 @@
                 </div>
 
                 <div class="card-body p-4">
-                    <form asp-action="Add" method="post" enctype="multipart/form-data">
+                    <form id="addApiForm">
 
                         <div class="mb-4">
                             <label asp-for="Name" class="form-label fw-bold text-dark">Tên sách / Sản phẩm</label>
@@ -81,3 +81,37 @@
         box-shadow: 0 0 0 0.25rem rgba(196, 153, 107, 0.1) !important;
     }
 </style>
+
+@section Scripts {
+    <script>
+        document.getElementById("addApiForm").addEventListener("submit", async function(e) {
+            e.preventDefault();
+
+            // Lấy dữ liệu từ các thẻ input có sẵn của Razor
+            const data = {
+                name: document.getElementById("Name").value,
+                price: parseFloat(document.getElementById("Price").value),
+                categoryId: parseInt(document.getElementById("CategoryId").value),
+                description: document.getElementById("Description").value
+            };
+
+            try {
+                // THÊM BẰNG API (POST)
+                const res = await fetch('/api/products', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (res.ok) {
+                    alert("Thêm sản phẩm thành công qua API!");
+                    window.location.href = '/Product/Index';
+                } else {
+                    alert("Thêm thất bại. Vui lòng kiểm tra lại thông tin!");
+                }
+            } catch (err) {
+                console.error("Lỗi:", err);
+            }
+        });
+    </script>
+}

@@ -1,83 +1,133 @@
 ﻿@model Tien_Final_2237.Models.Product
 
-<div class="row">
-    <div class="col-md-6">
-        <form asp-action="Update" method="post" enctype="multipart/form-data">
-            <input type="hidden" asp-for="Id" />
+@{
+    ViewData["Title"] = "Cập Nhật Sản Phẩm";
+}
 
-            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header bg-white border-bottom-0 pt-4 px-4">
+                    <h2 class="hero-title mb-0" style="font-size: 2rem;">Cập Nhật <span style="color: #c4996b;">Sản Phẩm</span></h2>
+                    <p class="text-muted small">Chỉnh sửa thông tin qua API.</p>
+                </div>
 
-            <div class="mb-3">
-                <label asp-for="Name" class="form-label">Name</label>
-                <input asp-for="Name" class="form-control" />
-                <span asp-validation-for="Name" class="text-danger"></span>
+                <div class="card-body p-4">
+                    <form id="updateApiForm">
+                        <input type="hidden" id="Id" value="@Model.Id" />
+                        <input type="hidden" id="ExistingImageUrl" value="@Model.ImageUrl" />
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-dark">Tên sách / Sản phẩm</label>
+                            <input id="Name" value="@Model.Name" class="form-control rounded-3 border-light shadow-sm py-2" required />
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold text-dark">Giá bán (VNĐ)</label>
+                                <div class="input-group shadow-sm rounded-3 overflow-hidden">
+                                    <input id="Price" type="number" step="0.01" value="@Model.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" class="form-control border-light py-2" required />
+                                    <span class="input-group-text bg-light border-light fw-bold text-muted">đ</span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold text-dark">Danh mục sách</label>
+                                <select id="CategoryId" asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select rounded-3 border-light shadow-sm py-2" required></select>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-dark">Mô tả nội dung</label>
+                            <textarea id="Description" class="form-control rounded-3 border-light shadow-sm" rows="4">@Model.Description</textarea>
+                        </div>
+
+                        <div class="mb-4 text-center p-3 bg-light rounded-3 border-dashed" style="border: 2px dashed #e0e0e0;">
+                            <label class="d-block fw-bold text-dark mb-2">Ảnh hiện tại</label>
+                            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                            {
+                                <img src="@Model.ImageUrl" style="max-height: 150px; object-fit: contain;" class="rounded shadow-sm bg-white p-2" />
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Chưa có hình ảnh</span>
+                            }
+                            <div class="form-text text-danger mt-2 small">
+                                *Lưu ý: API hiện tại chưa hỗ trợ File Upload. Ảnh cũ sẽ được giữ nguyên.
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-brand rounded-pill px-5 py-2 fw-bold shadow-sm">
+                                <i class="bi bi-save me-2"></i>Lưu Thay Đổi (API)
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 py-2">Hủy bỏ</a>
+                        </div>
+                    </form>
+                </div>
             </div>
-
-            <div class="mb-3">
-                <label asp-for="Price" class="form-label">Price</label>
-                <input asp-for="Price" class="form-control" type="number" step="0.01" />
-                <span asp-validation-for="Price" class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="CategoryId" class="form-label">Category</label>
-                <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select"></select>
-                <span asp-validation-for="CategoryId" class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="Description" class="form-label">Description</label>
-                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
-
-            <hr />
-
-            <div class="form-group mb-3">
-                <label for="imageInput" class="form-label">Product Image</label>
-                <input type="file" name="imageUrl" class="form-control" id="imageInput" accept="image/*" />
-            </div>
-
-            <div class="form-check mb-3">
-                <input class="form-check-input" type="checkbox" name="removeImage" value="true" id="removeImage" />
-                <label class="form-check-label" for="removeImage">Remove existing image</label>
-            </div>
-
-            <div class="form-group mt-3">
-                <input type="submit" value="Save" class="btn btn-primary" />
-                <a asp-action="Index" class="btn btn-secondary">Back</a>
-            </div>
-        </form>
-    </div>
-
-    <div class="col-md-6 text-center">
-        <label class="d-block mb-2">Preview Image:</label>
-        @if (!string.IsNullOrEmpty(Model.ImageUrl))
-        {
-            <img src="@Model.ImageUrl" alt="Product Image"
-                 style="max-width:400px; border: 1px solid #ddd; padding: 5px;"
-                 id="previewImage" />
-        }
-        else
-        {
-            <img src="/images/placeholder.png" alt="No Image" style="max-width:400px; border: 1px solid #ddd; padding: 5px;" id="previewImage" />
-        }
+        </div>
     </div>
 </div>
 
+<style>
+    .btn-brand {
+        background-color: #c4996b;
+        color: white;
+        border: none;
+    }
+
+        .btn-brand:hover {
+            background-color: #a88157;
+            color: white;
+        }
+
+    .border-dashed {
+        transition: all 0.3s;
+    }
+
+        .border-dashed:hover {
+            border-color: #c4996b !important;
+        }
+
+    input:focus, select:focus, textarea:focus {
+        border-color: #c4996b !important;
+        box-shadow: 0 0 0 0.25rem rgba(196, 153, 107, 0.1) !important;
+    }
+</style>
+
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
     <script>
-        // Script xử lý thay đổi ảnh tức thì
-        document.getElementById('imageInput').addEventListener('change', function (event) {
-            const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    const img = document.getElementById("previewImage");
-                    img.src = e.target.result;
-                };
-                reader.readAsDataURL(file);
+        document.getElementById("updateApiForm").addEventListener("submit", async function(e) {
+            e.preventDefault();
+
+            const id = document.getElementById("Id").value;
+            const data = {
+                id: parseInt(id),
+                name: document.getElementById("Name").value,
+                price: parseFloat(document.getElementById("Price").value),
+                categoryId: parseInt(document.getElementById("CategoryId").value),
+                description: document.getElementById("Description").value,
+                imageUrl: document.getElementById("ExistingImageUrl").value
+            };
+
+            try {
+                // SỬA BẰNG API (PUT)
+                const res = await fetch(`/api/products/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (res.ok || res.status === 204) {
+                    alert("Cập nhật thành công qua API!");
+                    window.location.href = '/Product/Index';
+                } else {
+                    alert("Dữ liệu không hợp lệ, vui lòng kiểm tra lại!");
+                }
+            } catch (err) {
+                console.error("Lỗi:", err);
             }
         });
     </script>

@@ -1,6 +1,4 @@
-﻿@model IEnumerable<Tien_Final_2237.Models.Product>
-
-@{
+﻿@{
     ViewData["Title"] = "Quản lý sản phẩm";
 }
 
@@ -21,73 +19,16 @@
         </div>
     </div>
 
-    <div class="row g-4">
-        @if (Model != null && Model.Any())
-        {
-            @foreach (var product in Model)
-            {
-                <div class="col-sm-6 col-md-4 col-lg-3">
-                    <div class="book-card h-100 d-flex flex-column shadow-sm bg-white p-2 rounded-4">
-
-                        <div class="book-img-wrapper position-relative text-center overflow-hidden rounded-3 mb-3">
-                            @if (!string.IsNullOrEmpty(product.ImageUrl))
-                            {
-                                <img src="@product.ImageUrl" class="book-cover" alt="@product.Name" style="height:220px; object-fit:contain; padding: 10px;" />
-                            }
-                            else
-                            {
-                                <img src="/images/no-image.png" class="book-cover opacity-50" alt="No image" style="height:220px; object-fit:contain; padding: 10px;" />
-                            }
-                        </div>
-
-                        <div class="card-body d-flex flex-column p-2 pt-0">
-                            @if (product.Category != null)
-                            {
-                                <small class="text-uppercase text-muted fw-bold mb-1" style="font-size: 0.7rem; letter-spacing: 1px;">@product.Category.Name</small>
-                            }
-                            <h6 class="fw-bold text-dark text-truncate mb-2" title="@product.Name">@product.Name</h6>
-                            <p class="text-muted small text-truncate-2 mb-3" style="min-height: 40px;">@product.Description</p>
-
-                            <div class="mt-auto">
-                                <div class="mb-3 text-center">
-                                    <span class="fs-5 fw-bold" style="color: #c4996b;">@product.Price.ToString("#,##0") đ</span>
-                                </div>
-
-                                <div class="d-grid gap-2">
-                                    <div class="btn-group w-100 shadow-sm rounded-pill overflow-hidden">
-                                        <a asp-action="Display" asp-route-id="@product.Id" class="btn btn-sm btn-light border-end" title="Xem chi tiết"><i class="bi bi-eye"></i></a>
-                                        <a asp-controller="ShoppingCart" asp-action="AddToCart" asp-route-productId="@product.Id" class="btn btn-sm btn-brand px-3" title="Thêm vào giỏ"><i class="bi bi-bag-plus"></i></a>
-                                    </div>
-
-                                    @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
-                                    {
-                                        <div class="btn-group w-100 mt-1 shadow-sm rounded-pill overflow-hidden">
-                                            <a asp-action="Update" asp-route-id="@product.Id" class="btn btn-sm btn-outline-primary" title="Chỉnh sửa"><i class="bi bi-pencil-square"></i></a>
-                                            <a asp-action="Delete" asp-route-id="@product.Id" class="btn btn-sm btn-outline-danger" title="Xóa"><i class="bi bi-trash"></i></a>
-                                        </div>
-                                    }
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            }
-        }
-        else
-        {
-            <div class="col-12 text-center py-5">
-                <div class="alert alert-light border-0 shadow-sm rounded-4 py-5">
-                    <i class="bi bi-journal-x display-1 text-muted opacity-25"></i>
-                    <h4 class="mt-4 fw-bold">Chưa có sản phẩm nào!</h4>
-                    <p class="text-muted">Bấm vào nút phía trên để tạo sản phẩm đầu tiên của bạn.</p>
-                </div>
-            </div>
-        }
+    <div class="row g-4" id="productListContainer">
+        <div class="col-12 text-center py-5">
+            <div class="spinner-border text-secondary" role="status"></div>
+            <p class="mt-2 text-muted">Đang tải dữ liệu từ API...</p>
+        </div>
     </div>
 </div>
 
 <style>
-    /* Giới hạn mô tả 2 dòng */
+    /* Giữ nguyên toàn bộ CSS siêu đẹp của bạn */
     .text-truncate-2 {
         display: -webkit-box;
         -webkit-line-clamp: 2;
@@ -95,7 +36,6 @@
         overflow: hidden;
     }
 
-    /* Hiệu ứng hover cho card */
     .book-card {
         transition: all 0.3s ease;
         border: 1px solid transparent;
@@ -128,3 +68,95 @@
             color: white;
         }
 </style>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', loadProducts);
+
+        // Lấy cờ Admin từ Server để JS biết đường hiển thị nút Sửa/Xóa
+        const isAdmin = @(User.Identity?.IsAuthenticated == true && User.IsInRole("Admin") ? "true" : "false");
+
+        async function loadProducts() {
+            try {
+                // ĐỌC BẰNG API (GET)
+                const response = await fetch('/api/products');
+                const products = await response.json();
+                const container = document.getElementById('productListContainer');
+
+                if (products.length === 0) {
+                    container.innerHTML = `
+                        <div class="col-12 text-center py-5">
+                            <div class="alert alert-light border-0 shadow-sm rounded-4 py-5">
+                                <i class="bi bi-journal-x display-1 text-muted opacity-25"></i>
+                                <h4 class="mt-4 fw-bold">Chưa có sản phẩm nào!</h4>
+                                <p class="text-muted">Bấm vào nút phía trên để tạo sản phẩm đầu tiên của bạn.</p>
+                            </div>
+                        </div>`;
+                    return;
+                }
+
+                let html = '';
+                products.forEach(p => {
+                    const imageUrl = p.imageUrl ? p.imageUrl : '/images/no-image.png';
+                    const categoryName = p.category ? p.category.name : 'Chưa phân loại';
+                    const priceStr = p.price.toLocaleString('vi-VN') + ' đ';
+
+                    let adminButtons = '';
+                    if (isAdmin) {
+                        adminButtons = `
+                            <div class="btn-group w-100 mt-1 shadow-sm rounded-pill overflow-hidden">
+                                <a href="/Product/Update/${p.id}" class="btn btn-sm btn-outline-primary" title="Chỉnh sửa"><i class="bi bi-pencil-square"></i></a>
+                                <button onclick="deleteProduct(${p.id})" class="btn btn-sm btn-outline-danger" title="Xóa API"><i class="bi bi-trash"></i></button>
+                            </div>
+                        `;
+                    }
+
+                    html += `
+                        <div class="col-sm-6 col-md-4 col-lg-3" id="product-card-${p.id}">
+                            <div class="book-card h-100 d-flex flex-column shadow-sm bg-white p-2 rounded-4">
+                                <div class="book-img-wrapper position-relative text-center overflow-hidden rounded-3 mb-3">
+                                    <img src="${imageUrl}" class="book-cover ${!p.imageUrl ? 'opacity-50' : ''}" alt="${p.name}" style="height:220px; object-fit:contain; padding: 10px;" />
+                                </div>
+                                <div class="card-body d-flex flex-column p-2 pt-0">
+                                    <small class="text-uppercase text-muted fw-bold mb-1" style="font-size: 0.7rem; letter-spacing: 1px;">${categoryName}</small>
+                                    <h6 class="fw-bold text-dark text-truncate mb-2" title="${p.name}">${p.name}</h6>
+                                    <p class="text-muted small text-truncate-2 mb-3" style="min-height: 40px;">${p.description || ''}</p>
+                                    <div class="mt-auto">
+                                        <div class="mb-3 text-center">
+                                            <span class="fs-5 fw-bold" style="color: #c4996b;">${priceStr}</span>
+                                        </div>
+                                        <div class="d-grid gap-2">
+                                            <div class="btn-group w-100 shadow-sm rounded-pill overflow-hidden">
+                                                <a href="/Product/Display/${p.id}" class="btn btn-sm btn-light border-end" title="Xem chi tiết"><i class="bi bi-eye"></i></a>
+                                                <a href="/ShoppingCart/AddToCart?productId=${p.id}" class="btn btn-sm btn-brand px-3" title="Thêm vào giỏ"><i class="bi bi-bag-plus"></i></a>
+                                            </div>
+                                            ${adminButtons}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            } catch (error) {
+                console.error("Lỗi tải API:", error);
+            }
+        }
+
+        // XÓA BẰNG API (DELETE)
+        async function deleteProduct(id) {
+            if (confirm('Bạn có chắc chắn muốn xóa sản phẩm này qua API?')) {
+                try {
+                    const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
+                    if (res.ok || res.status === 204) {
+                        // Xóa mượt mà phần tử HTML trên màn hình
+                        document.getElementById(`product-card-${id}`).remove();
+                    } else {
+                        alert('Xóa thất bại!');
+                    }
+                } catch (e) { console.error(e); }
+            }
+        }
+    </script>
+}
